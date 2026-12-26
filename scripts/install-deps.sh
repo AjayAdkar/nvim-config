@@ -44,6 +44,33 @@ install_nvim_linux() {
   rm -rf "$tmpdir"
 }
 
+install_nerd_font() {
+  if [ "$OS" = "Linux" ]; then
+    # Skip unused desktop font download when running as root (e.g. headless Docker builds)
+    if [ "$(id -u)" -eq 0 ]; then
+      return 0
+    fi
+    if command -v fc-list >/dev/null 2>&1 && fc-list | grep -qi "JetBrainsMono Nerd Font"; then
+      echo "JetBrainsMono Nerd Font already installed."
+      return 0
+    fi
+    local font_dir tmpzip
+    font_dir="${HOME}/.local/share/fonts/JetBrainsMono"
+    tmpzip="$(mktemp --suffix=.zip)"
+    echo "Installing JetBrainsMono Nerd Font to ${font_dir} ..."
+    mkdir -p "$font_dir"
+    curl -fsSL "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip" -o "$tmpzip"
+    unzip -oq "$tmpzip" -d "$font_dir"
+    rm -f "$tmpzip"
+    if command -v fc-cache >/dev/null 2>&1; then
+      fc-cache -f
+    fi
+    echo "Font installed! Select 'JetBrainsMono Nerd Font Mono' in your terminal preferences."
+  elif [ "$OS" = "Darwin" ]; then
+    brew install --cask font-jetbrains-mono-nerd-font || true
+  fi
+}
+
 OS="$(uname -s)"
 case "$OS" in
   Linux)
@@ -71,6 +98,7 @@ case "$OS" in
       else
         echo "Neovim >= 0.10 already installed: $(nvim --version | head -n1)"
       fi
+      install_nerd_font
     else
       echo "Unsupported Linux distro (apt-get not found). Install: neovim (>=0.10), clang, clangd, clang-format, lldb, cmake, git, ripgrep, fd, tmux, unzip, curl." >&2
       exit 1
@@ -82,6 +110,7 @@ case "$OS" in
       exit 1
     fi
     brew install neovim llvm cmake ripgrep fd tmux
+    install_nerd_font
     ;;
   *)
     echo "Unsupported OS: $OS" >&2

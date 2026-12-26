@@ -5,7 +5,7 @@ Portable, Kickstart-style Neovim configuration for C++ development and live codi
 Designed in two clean layers so it works both on machines without `sudo` and on brand-new Ubuntu/macOS setups:
 
 1. **Neovim Config (`init.lua`)** -- Auto-bootstraps `lazy.nvim`, plugins, `clangd` LSP, `clang-format`, and `codelldb` (LLDB debugger) via Mason.
-2. **Optional OS Dependency Script (`scripts/install-deps.sh`)** -- Installs `clang`, `clangd`, `clang-format`, `lldb`, `cmake`, `ripgrep`, `fd`, `tmux`, `xclip`, and latest stable Neovim (`>= 0.10`) on fresh Ubuntu/Debian or macOS machines.
+2. **Optional OS Dependency Script (`scripts/install-deps.sh`)** -- Installs `clang`, `clangd`, `clang-format`, `lldb`, `cmake`, `ripgrep`, `fd`, `tmux`, `xclip`, latest stable Neovim (`>= 0.10`), and `JetBrainsMono Nerd Font` (on desktop Linux/macOS) on fresh Ubuntu/Debian or macOS machines. After running it, select **`JetBrainsMono Nerd Font Mono`** in your terminal preferences so file/folder/git icons render properly.
 
 ---
 
