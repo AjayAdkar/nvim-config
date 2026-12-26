@@ -39,9 +39,9 @@ install_nvim_linux() {
 
   echo "Installing latest stable Neovim ($pkg) to /usr/local ..."
   tmpdir="$(mktemp -d)"
-  trap 'rm -rf "$tmpdir"' EXIT
   curl -fsSL "https://github.com/neovim/neovim/releases/latest/download/${pkg}" -o "${tmpdir}/${pkg}"
   $SUDO tar -C /usr/local --strip-components=1 -xzf "${tmpdir}/${pkg}"
+  rm -rf "$tmpdir"
 }
 
 OS="$(uname -s)"
