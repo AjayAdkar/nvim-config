@@ -30,7 +30,7 @@ opt.wrap = false
 opt.mouse = "a"
 opt.undofile = true
 opt.updatetime = 250
-opt.timeoutlen = 300
+opt.timeoutlen = 500
 
 -- Search behavior
 opt.ignorecase = true
@@ -271,7 +271,7 @@ require("lazy").setup({
     config = function()
       require("nvim-treesitter.configs").setup({
         ensure_installed = { "c", "cpp", "lua", "vim", "vimdoc", "bash", "markdown" },
-        auto_install = true,
+        auto_install = false,
         highlight = { enable = true },
         indent = { enable = true },
       })
@@ -381,7 +381,7 @@ require("lazy").setup({
       })
 
       require("mason-tool-installer").setup({
-        ensure_installed = { "clangd", "clang-format", "codelldb" },
+        ensure_installed = { "clangd", "codelldb" },
       })
 
       local clangd_cfg = {

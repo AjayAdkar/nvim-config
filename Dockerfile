@@ -15,8 +15,10 @@ WORKDIR /home/dev
 # Layer 2: Neovim configuration
 COPY --chown=dev:dev . /home/dev/.config/nvim
 
-# Bootstrap plugins headlessly so first launch is instant
-RUN nvim --headless "+Lazy! sync" +qa
+# Bootstrap plugins, Treesitter parsers, and Mason tools synchronously at build time
+RUN nvim --headless "+Lazy! sync" +qa && \
+    nvim --headless "+TSUpdateSync" +qa && \
+    nvim --headless "+MasonToolsInstallSync" +qa
 
 # Prepare a sample C++ workspace for quick testing
 RUN mkdir -p /home/dev/workspace
