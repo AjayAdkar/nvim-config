@@ -21,20 +21,7 @@ RUN nvim --headless "+Lazy! sync" +qa
 # Prepare a sample C++ workspace for quick testing
 RUN mkdir -p /home/dev/workspace
 COPY --chown=dev:dev .clangd /home/dev/workspace/.clangd
-RUN cat <<'EOF' > /home/dev/workspace/main.cpp
-#include <iostream>
-#include <vector>
-
-int main() {
-    std::vector<int> nums = {1, 2, 3, 4, 5};
-    int sum = 0;
-    for (int x : nums) {
-        sum += x;
-    }
-    std::cout << "Sum = " << sum << "\n";
-    return 0;
-}
-EOF
+RUN printf '#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> nums = {1, 2, 3, 4, 5};\n    int sum = 0;\n    for (int x : nums) {\n        sum += x;\n    }\n    std::cout << "Sum = " << sum << "\\n";\n    return 0;\n}\n' > /home/dev/workspace/main.cpp
 
 WORKDIR /home/dev/workspace
 CMD ["bash"]
