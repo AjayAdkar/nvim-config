@@ -86,6 +86,16 @@ map("n", "<C-l>", "<C-w><C-l>", { desc = "Move focus to right split" })
 map("n", "<C-j>", "<C-w><C-j>", { desc = "Move focus to lower split" })
 map("n", "<C-k>", "<C-w><C-k>", { desc = "Move focus to upper split" })
 
+-- Move lines / selections up and down (VS Code / IntelliJ style)
+map("n", "<A-j>", "<cmd>m .+1<CR>==", { desc = "Move line down" })
+map("n", "<A-k>", "<cmd>m .-2<CR>==", { desc = "Move line up" })
+map("n", "<A-Down>", "<cmd>m .+1<CR>==", { desc = "Move line down" })
+map("n", "<A-Up>", "<cmd>m .-2<CR>==", { desc = "Move line up" })
+map("v", "<A-j>", ":m '>+1<CR>gv=gv", { desc = "Move selection down" })
+map("v", "<A-k>", ":m '<-2<CR>gv=gv", { desc = "Move selection up" })
+map("v", "<A-Down>", ":m '>+1<CR>gv=gv", { desc = "Move selection down" })
+map("v", "<A-Up>", ":m '<-2<CR>gv=gv", { desc = "Move selection up" })
+
 -- Diagnostics
 map("n", "[d", function()
   vim.diagnostic.jump({ count = -1, float = true })
