@@ -5,7 +5,7 @@ Portable, Kickstart-style Neovim configuration for C++ development and live codi
 Designed in two clean layers so it works both on machines without `sudo` and on brand-new Ubuntu/macOS setups:
 
 1. **Neovim Config (`init.lua`)** -- Auto-bootstraps `lazy.nvim`, plugins, `clangd` LSP, `clang-format`, and `codelldb` (LLDB debugger) via Mason.
-2. **Optional OS Dependency Script (`scripts/install-deps.sh`)** -- Installs `clang`, `clangd`, `clang-format`, `lldb`, `cmake`, `ripgrep`, `fd`, `tmux`, `xclip`, latest stable Neovim (`>= 0.10`), and `JetBrainsMono Nerd Font` (on desktop Linux/macOS) on fresh Ubuntu/Debian or macOS machines. After running it, select **`JetBrainsMono Nerd Font Mono`** in your terminal preferences so file/folder/git icons render properly.
+2. **Optional OS Dependency Script (`scripts/install-deps.sh`)** -- Installs `clang`, `clangd`, `clang-format`, `lldb`, `cmake`, `ripgrep`, `fd`, `tmux`, `xclip`, latest stable Neovim (`>= 0.10`), and `JetBrainsMono Nerd Font` (on desktop Linux/macOS) on fresh Ubuntu/Debian or macOS machines. If VS Code is installed, it also configures the integrated terminal font (`JetBrainsMono Nerd Font Mono`) and forwards `Alt+Up`/`Alt+Down` to the terminal automatically.
 
 ---
 
@@ -34,8 +34,11 @@ nvim
 ## What Is Included
 
 - **File Tree (`nvim-tree.lua`):** Left sidebar (`width = 35`), tracks active file (`Ctrl-n` toggle, `Space e` focus).
+- **Top File Tabs (`bufferline.nvim`):** VS Code-style open buffer tabs (`Tab` / `Shift+Tab` switch, `Space x` close, `Space h` / `Space l` reorder).
+- **Bottom Status Bar (`lualine.nvim`):** Mode, git branch, LSP diagnostics, filetype, and cursor position.
+- **Line Moving (VS Code / IntelliJ style):** `Alt+j` / `Alt+k` and `Alt+Up` / `Alt+Down` in Normal and Visual modes (with auto-reindent).
 - **Hybrid Line Numbers:** `number = true` and `relativenumber = true` enabled by default.
-- **C++ IntelliSense (`clangd`):** Auto-installed via Mason with `gd`, `gD`, `gr`, `gI`, `K`, `Space rn`, `Space ca`, `Space ds`, `Space ws`.
+- **C++ IntelliSense (`clangd`) & Build-Time Precompilation:** `clangd` and `codelldb` via Mason; Treesitter parsers (`auto_install = false`) and Mason tools are pre-compiled during `docker build` so Neovim opens with zero background compiling.
 - **Formatting (`conform.nvim`):** `clang-format` on `Space f`.
 - **Debugging (`nvim-dap` + `dap-ui` + `codelldb`):** Visual breakpoints and stepping (`F5` continue, `F1` step into, `F2` step over, `F3` step out, `F7` toggle UI, `Space b` toggle breakpoint, `Space B` conditional breakpoint).
 - **Fuzzy Finder (`telescope.nvim`):** `Space sf`, `Space sg`, `Space sw`, `Space s.`, `Space Space`, `Space /`, `Space sd`, `Space sh`, `Space sk`, `Space sr`.
@@ -48,8 +51,8 @@ nvim
 ## Test in a Fresh Ubuntu 24.04 Docker Container
 
 ```bash
-docker build -t nvim-config-test .
-docker run -it --rm nvim-config-test
+docker build --network=host -t nvim-config-test https://github.com/AjayAdkar/nvim-config.git#main
+docker run -it --rm --network=host --cap-add=SYS_PTRACE --security-opt seccomp=unconfined nvim-config-test
 # Inside container:
 nvim main.cpp
 ```

@@ -71,6 +71,96 @@ install_nerd_font() {
   fi
 }
 
+configure_vscode() {
+  local vscode_dir=""
+  if [ "$OS" = "Linux" ]; then
+    if [ "$(id -u)" -eq 0 ]; then
+      return 0
+    fi
+    vscode_dir="${HOME}/.config/Code/User"
+  elif [ "$OS" = "Darwin" ]; then
+    vscode_dir="${HOME}/Library/Application Support/Code/User"
+  fi
+
+  if [ -z "$vscode_dir" ] || [ ! -d "$vscode_dir" ] || ! command -v python3 >/dev/null 2>&1; then
+    return 0
+  fi
+
+  python3 - "$vscode_dir" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+vscode_dir = Path(sys.argv[1])
+
+# 1. settings.json: set Nerd Font for integrated terminal
+settings_path = vscode_dir / "settings.json"
+settings = {}
+if settings_path.exists():
+    raw = settings_path.read_text().strip()
+    if raw:
+        try:
+            settings = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            print(f"Skipping {settings_path} (not strict JSON / may contain comments): {exc}")
+            settings = None
+
+if settings is not None and isinstance(settings, dict):
+    desired_font = "JetBrainsMono Nerd Font Mono"
+    if settings.get("terminal.integrated.fontFamily") != desired_font:
+        settings["terminal.integrated.fontFamily"] = desired_font
+        settings_path.write_text(json.dumps(settings, indent=4) + "\n")
+        print(f"Updated {settings_path} with terminal Nerd Font.")
+    else:
+        print(f"{settings_path} already has terminal Nerd Font.")
+
+# 2. keybindings.json: forward Alt+Up / Alt+Down to terminal (Neovim line moving)
+kb_path = vscode_dir / "keybindings.json"
+bindings = []
+if kb_path.exists():
+    raw = kb_path.read_text().strip()
+    if raw:
+        try:
+            bindings = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            print(f"Skipping {kb_path} (not strict JSON / may contain comments): {exc}")
+            bindings = None
+
+if bindings is not None and isinstance(bindings, list):
+    desired = [
+        {
+            "key": "alt+up",
+            "command": "workbench.action.terminal.sendSequence",
+            "args": {"text": "\u001b[1;3A"},
+            "when": "terminalFocus",
+        },
+        {
+            "key": "alt+down",
+            "command": "workbench.action.terminal.sendSequence",
+            "args": {"text": "\u001b[1;3B"},
+            "when": "terminalFocus",
+        },
+    ]
+    changed = False
+    for entry in desired:
+        exists = any(
+            isinstance(b, dict)
+            and b.get("key") == entry["key"]
+            and b.get("command") == entry["command"]
+            and b.get("when") == entry["when"]
+            for b in bindings
+        )
+        if not exists:
+            bindings.append(entry)
+            changed = True
+    if changed:
+        kb_path.write_text(json.dumps(bindings, indent=4) + "\n")
+        print(f"Updated {kb_path} with Alt+Up/Down terminal forwarding.")
+    else:
+        print(f"{kb_path} already has Alt+Up/Down terminal forwarding.")
+PY
+}
+
 OS="$(uname -s)"
 case "$OS" in
   Linux)
@@ -99,6 +189,7 @@ case "$OS" in
         echo "Neovim >= 0.10 already installed: $(nvim --version | head -n1)"
       fi
       install_nerd_font
+      configure_vscode
     else
       echo "Unsupported Linux distro (apt-get not found). Install: neovim (>=0.10), clang, clangd, clang-format, lldb, cmake, git, ripgrep, fd, tmux, unzip, curl." >&2
       exit 1
@@ -111,6 +202,7 @@ case "$OS" in
     fi
     brew install neovim llvm cmake ripgrep fd tmux
     install_nerd_font
+    configure_vscode
     ;;
   *)
     echo "Unsupported OS: $OS" >&2
