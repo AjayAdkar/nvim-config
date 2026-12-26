@@ -173,6 +173,50 @@ require("lazy").setup({
     end,
   },
 
+  -- Top file tabs bar (VS Code style)
+  {
+    "akinsho/bufferline.nvim",
+    version = "*",
+    dependencies = { "nvim-tree/nvim-web-devicons" },
+    config = function()
+      require("bufferline").setup({
+        options = {
+          mode = "buffers",
+          separator_style = "thin",
+          always_show_bufferline = true,
+          show_buffer_close_icons = false,
+          show_close_icon = false,
+          diagnostics = "nvim_lsp",
+          offsets = {
+            {
+              filetype = "NvimTree",
+              text = "File Explorer",
+              text_align = "left",
+              separator = true,
+            },
+          },
+        },
+      })
+
+      map("n", "<Tab>", "<cmd>BufferLineCycleNext<CR>", { desc = "Next buffer tab" })
+      map("n", "<S-Tab>", "<cmd>BufferLineCyclePrev<CR>", { desc = "Prev buffer tab" })
+      map("n", "<leader>x", "<cmd>bdelete<CR>", { desc = "Close current buffer" })
+      map("n", "<leader>h", "<cmd>BufferLineMovePrev<CR>", { silent = true, desc = "Move buffer left" })
+      map("n", "<leader>l", "<cmd>BufferLineMoveNext<CR>", { silent = true, desc = "Move buffer right" })
+    end,
+  },
+
+  -- Bottom status bar
+  {
+    "nvim-lualine/lualine.nvim",
+    dependencies = { "nvim-tree/nvim-web-devicons" },
+    opts = {
+      options = {
+        theme = "auto",
+      },
+    },
+  },
+
   -- Pending keybind popup
   {
     "folke/which-key.nvim",
