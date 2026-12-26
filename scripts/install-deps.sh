@@ -48,8 +48,8 @@ OS="$(uname -s)"
 case "$OS" in
   Linux)
     if command -v apt-get >/dev/null 2>&1; then
-      $SUDO apt-get update
-      $SUDO apt-get install -y \
+      $SUDO apt-get -o Acquire::http::Pipeline-Depth=0 -o Acquire::BrokenProxy=true update
+      $SUDO apt-get -o Acquire::http::Pipeline-Depth=0 install -y --no-install-recommends \
         build-essential \
         ca-certificates \
         clang \
