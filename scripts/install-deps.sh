@@ -140,6 +140,30 @@ if bindings is not None and isinstance(bindings, list):
             "args": {"text": "\u001b[1;3B"},
             "when": "terminalFocus",
         },
+        {
+            "key": "ctrl+up",
+            "command": "workbench.action.terminal.sendSequence",
+            "args": {"text": "\u001b[1;5A"},
+            "when": "terminalFocus",
+        },
+        {
+            "key": "ctrl+down",
+            "command": "workbench.action.terminal.sendSequence",
+            "args": {"text": "\u001b[1;5B"},
+            "when": "terminalFocus",
+        },
+        {
+            "key": "ctrl+right",
+            "command": "workbench.action.terminal.sendSequence",
+            "args": {"text": "\u001b[1;5C"},
+            "when": "terminalFocus",
+        },
+        {
+            "key": "ctrl+left",
+            "command": "workbench.action.terminal.sendSequence",
+            "args": {"text": "\u001b[1;5D"},
+            "when": "terminalFocus",
+        },
     ]
     changed = False
     for entry in desired:
@@ -155,9 +179,9 @@ if bindings is not None and isinstance(bindings, list):
             changed = True
     if changed:
         kb_path.write_text(json.dumps(bindings, indent=4) + "\n")
-        print(f"Updated {kb_path} with Alt+Up/Down terminal forwarding.")
+        print(f"Updated {kb_path} with Alt+Up/Down and Ctrl+Arrow terminal forwarding.")
     else:
-        print(f"{kb_path} already has Alt+Up/Down terminal forwarding.")
+        print(f"{kb_path} already has Alt+Up/Down and Ctrl+Arrow terminal forwarding.")
 PY
 }
 
