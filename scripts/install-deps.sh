@@ -262,6 +262,8 @@ case "$OS" in
         curl
         fd-find
         git
+        heaptrack
+        iwyu
         lldb
         ninja-build
         python3
@@ -294,7 +296,7 @@ case "$OS" in
       install_tmux_conf
       configure_vscode
     else
-      echo "Unsupported Linux distro (apt-get not found). Install: neovim (>=0.12), tree-sitter-cli (>=0.26), clang, clangd, clang-format, clang-tidy, cppcheck, lldb, cmake, ninja, git, ripgrep, fd, tmux, unzip, curl." >&2
+      echo "Unsupported Linux distro (apt-get not found). Install: neovim (>=0.12), tree-sitter-cli (>=0.26), clang, clangd, clang-format, clang-tidy, cppcheck, iwyu, heaptrack, lldb, cmake, ninja, git, ripgrep, fd, tmux, unzip, curl." >&2
       exit 1
     fi
     ;;
@@ -303,7 +305,7 @@ case "$OS" in
       echo "Homebrew not found. Install Homebrew first: https://brew.sh" >&2
       exit 1
     fi
-    brew_pkgs=(neovim llvm cmake ninja ripgrep fd tmux tree-sitter-cli cppcheck)
+    brew_pkgs=(neovim llvm cmake ninja ripgrep fd tmux tree-sitter-cli cppcheck include-what-you-use)
     missing_brew=()
     for pkg in "${brew_pkgs[@]}"; do
       if ! brew list --formula "$pkg" >/dev/null 2>&1; then
