@@ -4,6 +4,9 @@ set -euo pipefail
 # Optional OS-level dependency installer for fresh Ubuntu/Debian or macOS machines.
 # Safe to run as root (e.g. inside Docker) or as a normal user (uses sudo).
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+
 if [ "$(id -u)" -eq 0 ]; then
   SUDO=""
 else
@@ -44,9 +47,23 @@ install_nvim_linux() {
   rm -rf "$tmpdir"
 }
 
+need_tree_sitter_cli_install() {
+  if ! command -v tree-sitter >/dev/null 2>&1; then
+    return 0
+  fi
+  local ver major minor
+  ver="$(tree-sitter --version | head -n1 | sed -E 's/^tree-sitter ([0-9]+\.[0-9]+).*/\1/')"
+  major="$(echo "$ver" | cut -d. -f1)"
+  minor="$(echo "$ver" | cut -d. -f2)"
+  if [ "$major" -eq 0 ] && [ "$minor" -lt 26 ]; then
+    return 0
+  fi
+  return 1
+}
+
 install_tree_sitter_cli_linux() {
-  if command -v tree-sitter >/dev/null 2>&1; then
-    echo "tree-sitter-cli already installed: $(tree-sitter --version | head -n1)"
+  if ! need_tree_sitter_cli_install; then
+    echo "tree-sitter-cli >= 0.26 already installed: $(tree-sitter --version | head -n1)"
     return 0
   fi
 
@@ -92,7 +109,26 @@ install_nerd_font() {
     fi
     echo "Font installed! Select 'JetBrainsMono Nerd Font Mono' in your terminal preferences."
   elif [ "$OS" = "Darwin" ]; then
-    brew install --cask font-jetbrains-mono-nerd-font || true
+    if brew list --cask font-jetbrains-mono-nerd-font >/dev/null 2>&1; then
+      echo "JetBrainsMono Nerd Font already installed."
+    else
+      brew install --cask font-jetbrains-mono-nerd-font || true
+    fi
+  fi
+}
+
+install_tmux_conf() {
+  # Skip user config copy when running as root (Dockerfile copies .tmux.conf directly)
+  if [ "$(id -u)" -eq 0 ]; then
+    return 0
+  fi
+  if [ -f "${HOME}/.tmux.conf" ]; then
+    echo "~/.tmux.conf already exists; leaving untouched."
+    return 0
+  fi
+  if [ -f "${REPO_DIR}/.tmux.conf" ]; then
+    cp "${REPO_DIR}/.tmux.conf" "${HOME}/.tmux.conf"
+    echo "Installed Neovim-friendly ~/.tmux.conf."
   fi
 }
 
@@ -214,24 +250,38 @@ OS="$(uname -s)"
 case "$OS" in
   Linux)
     if command -v apt-get >/dev/null 2>&1; then
-      $SUDO apt-get -o Acquire::http::Pipeline-Depth=0 -o Acquire::BrokenProxy=true update
-      $SUDO apt-get -o Acquire::http::Pipeline-Depth=0 install -y --no-install-recommends \
-        build-essential \
-        ca-certificates \
-        clang \
-        clang-format \
-        clangd \
-        cmake \
-        curl \
-        fd-find \
-        git \
-        lldb \
-        python3 \
-        ripgrep \
-        tar \
-        tmux \
-        unzip \
+      apt_pkgs=(
+        build-essential
+        ca-certificates
+        clang
+        clang-format
+        clangd
+        cmake
+        curl
+        fd-find
+        git
+        lldb
+        ninja-build
+        python3
+        ripgrep
+        tar
+        tmux
+        unzip
         xclip
+      )
+      missing_pkgs=()
+      for pkg in "${apt_pkgs[@]}"; do
+        if ! dpkg -s "$pkg" >/dev/null 2>&1; then
+          missing_pkgs+=("$pkg")
+        fi
+      done
+      if [ "${#missing_pkgs[@]}" -gt 0 ]; then
+        echo "Installing missing APT packages: ${missing_pkgs[*]}"
+        $SUDO apt-get -o Acquire::http::Pipeline-Depth=0 -o Acquire::BrokenProxy=true update
+        $SUDO apt-get -o Acquire::http::Pipeline-Depth=0 install -y --no-install-recommends "${missing_pkgs[@]}"
+      else
+        echo "All required APT packages are already installed."
+      fi
       if need_nvim_install; then
         install_nvim_linux
       else
@@ -239,9 +289,10 @@ case "$OS" in
       fi
       install_tree_sitter_cli_linux
       install_nerd_font
+      install_tmux_conf
       configure_vscode
     else
-      echo "Unsupported Linux distro (apt-get not found). Install: neovim (>=0.12), tree-sitter-cli, clang, clangd, clang-format, lldb, cmake, git, ripgrep, fd, tmux, unzip, curl." >&2
+      echo "Unsupported Linux distro (apt-get not found). Install: neovim (>=0.12), tree-sitter-cli (>=0.26), clang, clangd, clang-format, lldb, cmake, ninja, git, ripgrep, fd, tmux, unzip, curl." >&2
       exit 1
     fi
     ;;
@@ -250,8 +301,21 @@ case "$OS" in
       echo "Homebrew not found. Install Homebrew first: https://brew.sh" >&2
       exit 1
     fi
-    brew install neovim llvm cmake ripgrep fd tmux tree-sitter-cli
+    brew_pkgs=(neovim llvm cmake ninja ripgrep fd tmux tree-sitter-cli)
+    missing_brew=()
+    for pkg in "${brew_pkgs[@]}"; do
+      if ! brew list --formula "$pkg" >/dev/null 2>&1; then
+        missing_brew+=("$pkg")
+      fi
+    done
+    if [ "${#missing_brew[@]}" -gt 0 ]; then
+      echo "Installing missing Homebrew formulae: ${missing_brew[*]}"
+      brew install "${missing_brew[@]}"
+    else
+      echo "All required Homebrew formulae are already installed."
+    fi
     install_nerd_font
+    install_tmux_conf
     configure_vscode
     ;;
   *)
@@ -264,6 +328,8 @@ echo ""
 echo "=== Installed versions ==="
 nvim --version | head -n1
 tree-sitter --version | head -n1
+command -v tmux >/dev/null 2>&1 && tmux -V | head -n1 || true
+command -v ninja >/dev/null 2>&1 && echo "ninja $(ninja --version | head -n1)" || true
 clang++ --version | head -n1
 clangd --version | head -n1
 lldb --version | head -n1

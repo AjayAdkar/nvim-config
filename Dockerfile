@@ -12,8 +12,9 @@ RUN useradd -m -s /bin/bash dev
 USER dev
 WORKDIR /home/dev
 
-# Layer 2: Neovim configuration
+# Layer 2: Neovim & tmux configuration
 COPY --chown=dev:dev . /home/dev/.config/nvim
+COPY --chown=dev:dev .tmux.conf /home/dev/.tmux.conf
 
 # Bootstrap plugins, Treesitter parsers, and Mason tools synchronously at build time
 RUN nvim --headless "+Lazy! sync" +qa && \
