@@ -17,7 +17,7 @@ COPY --chown=dev:dev . /home/dev/.config/nvim
 
 # Bootstrap plugins, Treesitter parsers, and Mason tools synchronously at build time
 RUN nvim --headless "+Lazy! sync" +qa && \
-    nvim --headless "+TSUpdateSync" +qa && \
+    nvim --headless -c "lua require('nvim-treesitter').install({ 'c', 'cpp', 'lua', 'vim', 'vimdoc', 'bash', 'markdown' }):wait(300000)" +qa && \
     nvim --headless "+MasonToolsInstallSync" +qa
 
 # Prepare a sample C++ workspace for quick testing

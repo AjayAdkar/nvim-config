@@ -5,13 +5,13 @@ Portable, Kickstart-style Neovim configuration for C++ development and live codi
 Designed in two clean layers so it works both on machines without `sudo` and on brand-new Ubuntu/macOS setups:
 
 1. **Neovim Config (`init.lua`)** -- Auto-bootstraps `lazy.nvim`, plugins, `clangd` LSP, `clang-format`, and `codelldb` (LLDB debugger) via Mason.
-2. **Optional OS Dependency Script (`scripts/install-deps.sh`)** -- Installs `clang`, `clangd`, `clang-format`, `lldb`, `cmake`, `ripgrep`, `fd`, `tmux`, `xclip`, latest stable Neovim (`>= 0.10`), and `JetBrainsMono Nerd Font` (on desktop Linux/macOS) on fresh Ubuntu/Debian or macOS machines. If VS Code is installed, it also configures the integrated terminal font (`JetBrainsMono Nerd Font Mono`) and forwards `Alt+Up`/`Alt+Down` to the terminal automatically.
+2. **Optional OS Dependency Script (`scripts/install-deps.sh`)** -- Installs `clang`, `clangd`, `clang-format`, `lldb`, `cmake`, `ripgrep`, `fd`, `tmux`, `xclip`, `tree-sitter-cli`, latest stable Neovim (`>= 0.12`), and `JetBrainsMono Nerd Font` (on desktop Linux/macOS) on fresh Ubuntu/Debian or macOS machines. If VS Code is installed, it also configures the integrated terminal font (`JetBrainsMono Nerd Font Mono`) and forwards `Alt+Up`/`Alt+Down` to the terminal automatically.
 
 ---
 
 ## Quick Start
 
-### On a machine that already has Neovim (`>= 0.10`), git, and C++ tools
+### On a machine that already has Neovim (`>= 0.12`), git, and C++ tools
 ```bash
 git clone https://github.com/AjayAdkar/nvim-config.git ~/.config/nvim && nvim
 ```

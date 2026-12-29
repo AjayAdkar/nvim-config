@@ -270,14 +270,26 @@ require("lazy").setup({
   -- Treesitter syntax highlighting & indentation
   {
     "nvim-treesitter/nvim-treesitter",
-    branch = "master",
+    branch = "main",
+    lazy = false,
     build = ":TSUpdate",
     config = function()
-      require("nvim-treesitter.configs").setup({
-        ensure_installed = { "c", "cpp", "lua", "vim", "vimdoc", "bash", "markdown" },
-        auto_install = false,
-        highlight = { enable = true },
-        indent = { enable = true },
+      local ts = require("nvim-treesitter")
+      ts.setup({})
+
+      local parsers = { "c", "cpp", "lua", "vim", "vimdoc", "bash", "markdown" }
+      if vim.fn.executable("tree-sitter") == 1 then
+        ts.install(parsers)
+      end
+
+      vim.api.nvim_create_autocmd("FileType", {
+        desc = "Enable Treesitter highlighting and indentation",
+        group = vim.api.nvim_create_augroup("treesitter-start", { clear = true }),
+        callback = function(event)
+          if pcall(vim.treesitter.start, event.buf) then
+            vim.bo[event.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          end
+        end,
       })
     end,
   },
@@ -399,12 +411,8 @@ require("lazy").setup({
         },
       }
 
-      if vim.fn.has("nvim-0.11") == 1 then
-        vim.lsp.config("clangd", clangd_cfg)
-        vim.lsp.enable("clangd")
-      else
-        require("lspconfig").clangd.setup(clangd_cfg)
-      end
+      vim.lsp.config("clangd", clangd_cfg)
+      vim.lsp.enable("clangd")
     end,
   },
 

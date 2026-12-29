@@ -19,7 +19,7 @@ need_nvim_install() {
   minor="$(echo "$ver" | cut -d. -f2)"
   local major
   major="$(echo "$ver" | cut -d. -f1)"
-  if [ "$major" -eq 0 ] && [ "$minor" -lt 10 ]; then
+  if [ "$major" -eq 0 ] && [ "$minor" -lt 12 ]; then
     return 0
   fi
   return 1
@@ -41,6 +41,31 @@ install_nvim_linux() {
   tmpdir="$(mktemp -d)"
   curl -fsSL "https://github.com/neovim/neovim/releases/latest/download/${pkg}" -o "${tmpdir}/${pkg}"
   $SUDO tar -C /usr/local --strip-components=1 -xzf "${tmpdir}/${pkg}"
+  rm -rf "$tmpdir"
+}
+
+install_tree_sitter_cli_linux() {
+  if command -v tree-sitter >/dev/null 2>&1; then
+    echo "tree-sitter-cli already installed: $(tree-sitter --version | head -n1)"
+    return 0
+  fi
+
+  local arch asset tmpdir
+  arch="$(uname -m)"
+  case "$arch" in
+    x86_64)  asset="tree-sitter-linux-x64.gz" ;;
+    aarch64|arm64) asset="tree-sitter-linux-arm64.gz" ;;
+    *)
+      echo "Unsupported architecture for tree-sitter-cli release binary: $arch" >&2
+      exit 1
+      ;;
+  esac
+
+  echo "Installing latest tree-sitter-cli ($asset) to /usr/local/bin/tree-sitter ..."
+  tmpdir="$(mktemp -d)"
+  curl -fsSL "https://github.com/tree-sitter/tree-sitter/releases/latest/download/${asset}" -o "${tmpdir}/${asset}"
+  gunzip -c "${tmpdir}/${asset}" > "${tmpdir}/tree-sitter"
+  $SUDO install -m 0755 "${tmpdir}/tree-sitter" /usr/local/bin/tree-sitter
   rm -rf "$tmpdir"
 }
 
@@ -210,12 +235,13 @@ case "$OS" in
       if need_nvim_install; then
         install_nvim_linux
       else
-        echo "Neovim >= 0.10 already installed: $(nvim --version | head -n1)"
+        echo "Neovim >= 0.12 already installed: $(nvim --version | head -n1)"
       fi
+      install_tree_sitter_cli_linux
       install_nerd_font
       configure_vscode
     else
-      echo "Unsupported Linux distro (apt-get not found). Install: neovim (>=0.10), clang, clangd, clang-format, lldb, cmake, git, ripgrep, fd, tmux, unzip, curl." >&2
+      echo "Unsupported Linux distro (apt-get not found). Install: neovim (>=0.12), tree-sitter-cli, clang, clangd, clang-format, lldb, cmake, git, ripgrep, fd, tmux, unzip, curl." >&2
       exit 1
     fi
     ;;
@@ -224,7 +250,7 @@ case "$OS" in
       echo "Homebrew not found. Install Homebrew first: https://brew.sh" >&2
       exit 1
     fi
-    brew install neovim llvm cmake ripgrep fd tmux
+    brew install neovim llvm cmake ripgrep fd tmux tree-sitter-cli
     install_nerd_font
     configure_vscode
     ;;
@@ -237,6 +263,7 @@ esac
 echo ""
 echo "=== Installed versions ==="
 nvim --version | head -n1
+tree-sitter --version | head -n1
 clang++ --version | head -n1
 clangd --version | head -n1
 lldb --version | head -n1
