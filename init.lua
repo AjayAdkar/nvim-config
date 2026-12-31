@@ -532,6 +532,18 @@ require("lazy").setup({
       map("n", "<F7>", dapui.toggle, { desc = "Debug: Toggle UI" })
     end,
   },
+
+  -- Live keystroke overlay for presentations/demos (:ShowkeysToggle)
+  {
+    "nvzone/showkeys",
+    cmd = "ShowkeysToggle",
+    opts = {
+      timeout = 3,
+      maxkeys = 5,
+      position = "top-right",
+      show_count = true,
+    },
+  },
 }, {
   change_detection = { notify = false },
 })

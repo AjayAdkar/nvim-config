@@ -44,6 +44,7 @@ nvim
 - **Fuzzy Finder (`telescope.nvim`):** `Space sf`, `Space sg`, `Space sw`, `Space s.`, `Space Space` (`Ctrl-d` / `d` to close buffer tabs), `Space /`, `Space sd`, `Space sh`, `Space sk`, `Space sr`.
 - **Autocompletion (`nvim-cmp` + `LuaSnip`):** `Ctrl-n`/`Ctrl-p`, `Ctrl-y`, `Ctrl-Space`, `Ctrl-l`/`Ctrl-h`.
 - **Text Objects & Surround (`mini.nvim`):** `ci"`, `va)`, `yinq`, `saiw"`, `sd"`, `sr"'`.
+- **Keystroke Overlay (`nvzone/showkeys`):** Toggle top-right live keypress pills for demos/presentations with `:ShowkeysToggle`.
 - **AI-CLI Friendly:** `autoread = true` with automatic `checktime` so buffers refresh when modified by external agents (OpenCode, Claude Code, Codex CLI, etc.).
 
 ---
