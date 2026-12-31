@@ -241,7 +241,17 @@ require("lazy").setup({
     "nvim-telescope/telescope.nvim",
     dependencies = { "nvim-lua/plenary.nvim" },
     config = function()
-      require("telescope").setup({})
+      local actions = require("telescope.actions")
+      require("telescope").setup({
+        pickers = {
+          buffers = {
+            mappings = {
+              i = { ["<C-d>"] = actions.delete_buffer },
+              n = { ["d"] = actions.delete_buffer },
+            },
+          },
+        },
+      })
       local builtin = require("telescope.builtin")
 
       map("n", "<leader>sf", builtin.find_files, { desc = "[S]earch [F]iles" })
@@ -468,8 +478,34 @@ require("lazy").setup({
           args = { "--port", "${port}" },
         },
       }
+      -- Alias "lldb" so VS Code .vscode/launch.json ("type": "lldb") works natively too
+      dap.adapters.lldb = dap.adapters.codelldb
+
+      local function build_current_file()
+        vim.cmd("silent write")
+        local file = vim.fn.expand("%:p")
+        local out = vim.fn.expand("%:p:r")
+        local is_c = vim.bo.filetype == "c"
+        local cmd = is_c
+          and { "clang", "-std=c17", "-g", "-O0", "-o", out, file }
+          or { "clang++", "-std=c++23", "-g", "-O0", "-o", out, file }
+        local res = vim.system(cmd, { text = true }):wait()
+        if res.code ~= 0 then
+          vim.notify("Build failed:\n" .. (res.stderr or ""), vim.log.levels.ERROR)
+          return dap.ABORT
+        end
+        return out
+      end
 
       local cpp_config = {
+        {
+          name = "Build & launch current file (codelldb)",
+          type = "codelldb",
+          request = "launch",
+          program = build_current_file,
+          cwd = "${fileDirname}",
+          stopOnEntry = false,
+        },
         {
           name = "Launch executable (codelldb)",
           type = "codelldb",
