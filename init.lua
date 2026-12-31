@@ -264,6 +264,7 @@ require("lazy").setup({
       map("n", "<leader>sh", builtin.help_tags, { desc = "[S]earch [H]elp" })
       map("n", "<leader>sk", builtin.keymaps, { desc = "[S]earch [K]eymaps" })
       map("n", "<leader>sr", builtin.resume, { desc = "[S]earch [R]esume" })
+      map("n", "<leader>sp", builtin.registers, { desc = "[S]earch [P]aste buffers (registers)" })
     end,
   },
 
