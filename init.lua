@@ -242,12 +242,32 @@ require("lazy").setup({
     dependencies = { "nvim-lua/plenary.nvim" },
     config = function()
       local actions = require("telescope.actions")
+      local action_state = require("telescope.actions.state")
+      local readonly_regs = { ["%"] = true, ["#"] = true, ["."] = true, [":"] = true, ["="] = true }
+
+      local function delete_register(prompt_bufnr)
+        local current_picker = action_state.get_current_picker(prompt_bufnr)
+        current_picker:delete_selection(function(selection)
+          if not selection or readonly_regs[selection.value] then
+            return false
+          end
+          local ok = pcall(vim.fn.setreg, selection.value:lower(), {})
+          return ok
+        end)
+      end
+
       require("telescope").setup({
         pickers = {
           buffers = {
             mappings = {
               i = { ["<C-d>"] = actions.delete_buffer },
               n = { ["d"] = actions.delete_buffer },
+            },
+          },
+          registers = {
+            mappings = {
+              i = { ["<C-d>"] = delete_register },
+              n = { ["d"] = delete_register },
             },
           },
         },

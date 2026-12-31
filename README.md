@@ -41,7 +41,7 @@ nvim
 - **C++ IntelliSense (`clangd`) & Build-Time Precompilation:** `clangd` and `codelldb` via Mason; Treesitter parsers (`auto_install = false`) and Mason tools are pre-compiled during `docker build` so Neovim opens with zero background compiling.
 - **Formatting (`conform.nvim`):** `clang-format` on `Space f`.
 - **Debugging (`nvim-dap` + `dap-ui` + `codelldb`):** Visual breakpoints, stepping, and one-press C/C++ build-and-debug (`F5` build & launch / continue, `F1` step into, `F2` step over, `F3` step out, `F7` toggle UI, `Space b` toggle breakpoint, `Space B` conditional breakpoint; also aliases `lldb` for `.vscode/launch.json`).
-- **Fuzzy Finder (`telescope.nvim`):** `Space sf`, `Space sg`, `Space sw`, `Space s.`, `Space Space` (`Ctrl-d` / `d` to close buffer tabs), `Space /`, `Space sd`, `Space sh`, `Space sk`, `Space sr`, `Space sp`.
+- **Fuzzy Finder (`telescope.nvim`):** `Space sf`, `Space sg`, `Space sw`, `Space s.`, `Space Space` (`Ctrl-d` / `d` to close buffer tabs), `Space /`, `Space sd`, `Space sh`, `Space sk`, `Space sr`, `Space sp` (`Ctrl-d` / `d` to clear paste buffers).
 - **Autocompletion (`nvim-cmp` + `LuaSnip`):** `Ctrl-n`/`Ctrl-p`, `Ctrl-y`, `Ctrl-Space`, `Ctrl-l`/`Ctrl-h`.
 - **Text Objects & Surround (`mini.nvim`):** `ci"`, `va)`, `yinq`, `saiw"`, `sd"`, `sr"'`.
 - **Keystroke Overlay (`nvzone/showkeys`):** Toggle top-right live keypress pills for demos/presentations with `:ShowkeysToggle`.
