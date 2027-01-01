@@ -554,9 +554,10 @@ require("lazy").setup({
     end,
   },
 
-  -- Live keystroke overlay for presentations/demos (:ShowkeysToggle)
+  -- Live keystroke overlay in top-right corner (on by default; :ShowkeysToggle to hide/show)
   {
     "nvzone/showkeys",
+    event = "VeryLazy",
     cmd = "ShowkeysToggle",
     opts = {
       timeout = 3,
@@ -564,6 +565,11 @@ require("lazy").setup({
       position = "top-right",
       show_count = true,
     },
+    config = function(_, opts)
+      local showkeys = require("showkeys")
+      showkeys.setup(opts)
+      showkeys.open()
+    end,
   },
 }, {
   change_detection = { notify = false },
