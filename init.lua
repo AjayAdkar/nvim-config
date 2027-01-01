@@ -168,8 +168,9 @@ require("lazy").setup({
         },
         renderer = {
           highlight_opened_files = "all",
+          highlight_git = "name",
         },
-        git = { enable = false },
+        git = { enable = true },
       })
 
       map("n", "<C-n>", "<cmd>NvimTreeToggle<CR>", { desc = "Toggle file explorer" })
@@ -229,6 +230,7 @@ require("lazy").setup({
       spec = {
         { "<leader>c", group = "[C]ode" },
         { "<leader>d", group = "[D]ocument" },
+        { "<leader>g", group = "[G]it" },
         { "<leader>r", group = "[R]ename" },
         { "<leader>s", group = "[S]earch" },
         { "<leader>w", group = "[W]orkspace" },
@@ -288,6 +290,7 @@ require("lazy").setup({
       map("n", "<leader>sc", function()
         require("cheatsheet").open()
       end, { desc = "[S]earch [C]heat sheet (grouped)" })
+      map("n", "<leader>gs", builtin.git_status, { desc = "[G]it [S]tatus (modified files)" })
     end,
   },
 
@@ -340,6 +343,10 @@ require("lazy").setup({
         changedelete = { text = "~" },
       },
     },
+    config = function(_, opts)
+      require("gitsigns").setup(opts)
+      map("n", "<leader>gd", "<cmd>Gitsigns diffthis<CR>", { desc = "[G]it [D]iff current file" })
+    end,
   },
 
   -- Autocompletion (nvim-cmp + LuaSnip)

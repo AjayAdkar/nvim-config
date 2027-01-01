@@ -93,6 +93,11 @@ local ENTRIES = {
   { category = "JUMPING", key = "t<c> / T<c>", desc = "Jump before next / prev char" },
   { category = "JUMPING", key = "; / ,", desc = "Repeat f/t jump fwd / back" },
 
+  -- GIT
+  { category = "GIT", key = "Space gs", desc = "Modified files + diff preview" },
+  { category = "GIT", key = "Space gd", desc = "Side-by-side diff current file" },
+  { category = "GIT", key = "C (in tree)", desc = "Filter tree: git-modified only" },
+
   -- TEXT & SURR
   { category = "TEXT & SURR", key = 'ci" / va)', desc = "Change/Select in/around" },
   { category = "TEXT & SURR", key = "yinq", desc = "Yank inside next quote" },

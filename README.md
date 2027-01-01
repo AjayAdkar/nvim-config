@@ -33,7 +33,7 @@ nvim
 
 ## What Is Included
 
-- **File Tree (`nvim-tree.lua`):** Left sidebar (`width = 35`), tracks active file (`Ctrl-n` toggle, `Space e` focus).
+- **File Tree (`nvim-tree.lua`):** Left sidebar (`width = 35`), tracks active file, shows Git status badges (`Ctrl-n` toggle, `Space e` focus, `C` filter git-modified only).
 - **Top File Tabs (`bufferline.nvim`):** VS Code-style open buffer tabs (`Tab` / `Shift+Tab` switch, `Space x` close, `Space h` / `Space l` reorder).
 - **Bottom Status Bar (`lualine.nvim`):** Mode, git branch, LSP diagnostics, filetype, and cursor position.
 - **Line Moving (VS Code / IntelliJ style):** `Alt+j` / `Alt+k` and `Alt+Up` / `Alt+Down` in Normal and Visual modes (with auto-reindent).
@@ -41,7 +41,8 @@ nvim
 - **C++ IntelliSense (`clangd`) & Build-Time Precompilation:** `clangd` and `codelldb` via Mason; Treesitter parsers (`auto_install = false`) and Mason tools are pre-compiled during `docker build` so Neovim opens with zero background compiling.
 - **Formatting (`conform.nvim`):** `clang-format` on `Space f`.
 - **Debugging (`nvim-dap` + `dap-ui` + `codelldb`):** Visual breakpoints, stepping, and one-press C/C++ build-and-debug (`F5` build & launch / continue, `F1` step into, `F2` step over, `F3` step out, `F7` toggle UI, `Space b` toggle breakpoint, `Space B` conditional breakpoint; also aliases `lldb` for `.vscode/launch.json`).
-- **Fuzzy Finder (`telescope.nvim`):** `Space sf`, `Space sg`, `Space sw`, `Space s.`, `Space Space` (`Ctrl-d` / `d` to close buffer tabs), `Space /`, `Space sd`, `Space sh`, `Space sk`, `Space sc` (grouped cheat sheet), `Space sr`, `Space sp` (`Ctrl-d` / `d` to clear paste buffers).
+- **Fuzzy Finder (`telescope.nvim`):** `Space sf`, `Space sg`, `Space sw`, `Space s.`, `Space Space` (`Ctrl-d` / `d` to close buffer tabs), `Space /`, `Space sd`, `Space sh`, `Space sk`, `Space sc` (grouped cheat sheet), `Space sr`, `Space sp` (`Ctrl-d` / `d` to clear paste buffers), `Space gs` (Git modified files + diff).
+- **Git (`gitsigns.nvim` + `nvim-tree.lua`):** Gutter signs (`+`/`~`/`_`), `Space gd` (side-by-side diff of current file), and `C` inside the file tree to filter to modified files only.
 - **Autocompletion (`nvim-cmp` + `LuaSnip`):** `Ctrl-n`/`Ctrl-p`, `Ctrl-y`, `Ctrl-Space`, `Ctrl-l`/`Ctrl-h`.
 - **Text Objects & Surround (`mini.nvim`):** `ci"`, `va)`, `yinq`, `saiw"`, `sd"`, `sr"'`.
 - **Keystroke Overlay (`nvzone/showkeys`):** Enabled by default in the top-right corner (`:ShowkeysToggle` to hide/show).
